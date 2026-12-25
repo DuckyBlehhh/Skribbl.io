@@ -9,9 +9,15 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: unzip SkribblPlayer.zip
-      - run: gradle -p SkribblPlayer assembleDebug
+      - name: Unzip and build
+        run: |
+          ls -la
+          zip=$(find . -iname '*skribbl*.zip' | head -n 1)
+          if [ -n "$zip" ]; then unzip -o "$zip"; fi
+          settings=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$settings" ]; then echo "Project not found: upload the zip"; exit 1; fi
+          gradle -p "$(dirname "$settings")" assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: SkribblPlayer-apk
-          path: SkribblPlayer/app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app-debug.apk'
